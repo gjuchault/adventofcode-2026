@@ -1,0 +1,4 @@
+.zig-cache/
+zig-out/
+# Les inputs AoC ne doivent pas être publiés
+src/day*/input.txt
