@@ -3,6 +3,8 @@ const utils = @import("utils");
 
 pub fn part1(gpa: std.mem.Allocator, input: []const u8) !u64 {
     var map = std.AutoHashMap(u64, u64).init(gpa);
+    defer map.deinit();
+
     var it = utils.lines(input);
     while (it.next()) |line| {
         const num = try std.fmt.parseInt(u64, line, 10);
@@ -42,6 +44,8 @@ pub fn part1(gpa: std.mem.Allocator, input: []const u8) !u64 {
 
 pub fn part2(gpa: std.mem.Allocator, input: []const u8) !u64 {
     var map = std.AutoHashMap(u64, u64).init(gpa);
+    defer map.deinit();
+
     var it = utils.lines(input);
     var max: u64 = 0;
     while (it.next()) |line| {

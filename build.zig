@@ -24,10 +24,17 @@ pub fn build(b: *std.Build) void {
     var day_mods: std.ArrayList(struct { name: []const u8, mod: *std.Build.Module }) = .empty;
     registry.appendSlice(b.allocator, "// Généré par build.zig, ne pas éditer.\n") catch @panic("OOM");
 
+    // Zig met en cache la phase de configuration : sans ces déclarations,
+    // un nouveau dossier dayXX ne serait jamais détecté.
+    b.dependOnDirectoryContents(b.path("src"));
+
     var day: u8 = 1;
     while (day <= max_day) : (day += 1) {
         const name = b.fmt("day{d:0>2}", .{day});
         const path = b.fmt("src/{s}/solution.zig", .{name});
+        b.root.access(b.graph.io, b.fmt("src/{s}", .{name}), .{}) catch continue;
+        // Le dossier existe : on surveille aussi son contenu (solution.zig ajouté/supprimé).
+        b.dependOnDirectoryContents(b.path(b.fmt("src/{s}", .{name})));
         b.root.access(b.graph.io, path, .{}) catch continue;
 
         const day_mod = b.createModule(.{

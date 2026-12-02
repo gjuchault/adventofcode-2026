@@ -31,7 +31,12 @@ const Options = struct {
     input_path: ?[]const u8 = null,
 };
 
+/// La console Windows utilise par défaut la page de code OEM (850/437) :
+/// on la passe en UTF-8 pour que les accents s'affichent correctement.
+extern "kernel32" fn SetConsoleOutputCP(code_page: c_uint) callconv(.winapi) c_int;
+
 pub fn main(init: std.process.Init) !void {
+    if (@import("builtin").os.tag == .windows) _ = SetConsoleOutputCP(65001);
     const io = init.io;
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
