@@ -87,7 +87,6 @@ pub fn part2(gpa: std.mem.Allocator, input: []const u8) !u64 {
     return top3Key[0] * top3Key[1] * top3Key[2];
 }
 
-// Mets les réponses attendues de l'exemple ici (null = test ignoré).
 const example = utils.trim(@embedFile("example.txt"));
 const example_part1: ?u64 = 186276;
 const example_part2: ?u64 = 193050;

@@ -208,7 +208,6 @@ const template =
     \\    return 0;
     \\}
     \\
-    \\// Mets les réponses attendues de l'exemple ici (null = test ignoré).
     \\const example = utils.trim(@embedFile("example.txt"));
     \\const example_part1: ?u64 = null;
     \\const example_part2: ?u64 = null;
