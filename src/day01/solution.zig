@@ -1,102 +1,77 @@
 const std = @import("std");
 const utils = @import("utils");
 
-pub fn part1(gpa: std.mem.Allocator, input: []const u8) !u64 {
-    var map = std.AutoHashMap(u64, u64).init(gpa);
-    defer map.deinit();
+const CountMap = std.AutoHashMap(u64, u64);
+const Entry = struct { key: u64, value: u64 };
+
+fn countNumbers(gpa: std.mem.Allocator, input: []const u8) !CountMap {
+    var map: CountMap = .init(gpa);
+    errdefer map.deinit();
 
     var it = utils.lines(input);
     while (it.next()) |line| {
         const num = try std.fmt.parseInt(u64, line, 10);
-        const curr = map.get(num) orelse 0;
-        try map.put(num, curr + 1);
+        const entry = try map.getOrPutValue(num, 0);
+        entry.value_ptr.* += 1;
     }
 
-    var top3Key: [3]u64 = .{ 0, 0, 0 };
-    var top3Value: [3]u64 = .{ 0, 0, 0 };
+    return map;
+}
+
+pub fn part1(gpa: std.mem.Allocator, input: []const u8) !u64 {
+    var map = try countNumbers(gpa, input);
+    defer map.deinit();
+
+    var top3: [3]Entry = @splat(.{ .key = 0, .value = 0 });
     var values = map.iterator();
     while (values.next()) |kv| {
-        const key = kv.key_ptr.*;
-        const value = kv.value_ptr.*;
+        const entry: Entry = .{ .key = kv.key_ptr.*, .value = kv.value_ptr.* };
 
-        if (value > top3Value[0]) {
-            top3Value[2] = top3Value[1];
-            top3Value[1] = top3Value[0];
-            top3Value[0] = value;
-
-            top3Key[2] = top3Key[1];
-            top3Key[1] = top3Key[0];
-            top3Key[0] = key;
-        } else if (value > top3Value[1]) {
-            top3Value[2] = top3Value[1];
-            top3Value[1] = value;
-
-            top3Key[2] = top3Key[1];
-            top3Key[1] = key;
-        } else if (value > top3Value[2]) {
-            top3Value[2] = value;
-            top3Key[2] = key;
+        if (entry.value > top3[0].value) {
+            top3[2] = top3[1];
+            top3[1] = top3[0];
+            top3[0] = entry;
+        } else if (entry.value > top3[1].value) {
+            top3[2] = top3[1];
+            top3[1] = entry;
+        } else if (entry.value > top3[2].value) {
+            top3[2] = entry;
         }
     }
 
-    return top3Key[0] * top3Key[1] * top3Key[2];
+    return top3[0].key * top3[1].key * top3[2].key;
 }
 
 pub fn part2(gpa: std.mem.Allocator, input: []const u8) !u64 {
-    var map = std.AutoHashMap(u64, u64).init(gpa);
+    var map = try countNumbers(gpa, input);
     defer map.deinit();
 
-    var it = utils.lines(input);
-    var max: u64 = 0;
-    while (it.next()) |line| {
-        const num = try std.fmt.parseInt(u64, line, 10);
-
-        max = if (num > max) num else max;
-
-        const curr = map.get(num) orelse 0;
-        try map.put(num, curr + 1);
-    }
-
-    var top3Key: [3]u64 = .{ max, max, max };
-    var top3Value: [3]u64 = .{ max, max, max };
+    var top3: [3]Entry = @splat(.{ .key = 0, .value = std.math.maxInt(u64) });
     var values = map.iterator();
     while (values.next()) |kv| {
-        const key = kv.key_ptr.*;
-        const value = kv.value_ptr.*;
+        const entry: Entry = .{ .key = kv.key_ptr.*, .value = kv.value_ptr.* };
 
-        if (value < top3Value[0]) {
-            top3Value[2] = top3Value[1];
-            top3Value[1] = top3Value[0];
-            top3Value[0] = value;
-
-            top3Key[2] = top3Key[1];
-            top3Key[1] = top3Key[0];
-            top3Key[0] = key;
-        } else if (value < top3Value[1]) {
-            top3Value[2] = top3Value[1];
-            top3Value[1] = value;
-
-            top3Key[2] = top3Key[1];
-            top3Key[1] = key;
-        } else if (value < top3Value[2]) {
-            top3Value[2] = value;
-            top3Key[2] = key;
+        if (entry.value < top3[0].value) {
+            top3[2] = top3[1];
+            top3[1] = top3[0];
+            top3[0] = entry;
+        } else if (entry.value < top3[1].value) {
+            top3[2] = top3[1];
+            top3[1] = entry;
+        } else if (entry.value < top3[2].value) {
+            top3[2] = entry;
         }
     }
 
-    return top3Key[0] * top3Key[1] * top3Key[2];
+    return top3[0].key * top3[1].key * top3[2].key;
 }
 
 const example = utils.trim(@embedFile("example.txt"));
-const example_part1: ?u64 = 186276;
-const example_part2: ?u64 = 193050;
 
 test "part1 exemple" {
-    const expected = example_part1 orelse return error.SkipZigTest;
-    try std.testing.expectEqual(expected, try part1(std.testing.allocator, example));
+    try std.testing.expectEqual(186276, try part1(std.testing.allocator, example));
 }
 
 test "part2 exemple" {
-    const expected = example_part2 orelse return error.SkipZigTest;
-    try std.testing.expectEqual(expected, try part2(std.testing.allocator, example));
+    try std.testing.expectEqual(193050, try part2(std.testing.allocator, example));
 }
