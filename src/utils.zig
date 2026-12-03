@@ -3,6 +3,9 @@ const std = @import("std");
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
 
+/// Grilles 2D : `utils.grid.CharGrid` (caractères bruts) ou `utils.grid.grid(Item, charToItem)`.
+pub const grid = @import("grid.zig");
+
 pub const InputKind = enum { input, example };
 
 /// Lit un fichier entier. Le résultat appartient à l'appelant.
@@ -76,41 +79,6 @@ pub fn parseInts(comptime T: type, gpa: Allocator, input: []const u8) ![]T {
     return list.toOwnedSlice(gpa);
 }
 
-/// Grille 2D en lecture seule sur l'input (sans copie).
-pub const Grid = struct {
-    data: []const u8,
-    width: usize,
-    height: usize,
-    /// Largeur d'une ligne en mémoire, fin de ligne comprise.
-    stride: usize,
-
-    pub fn init(input: []const u8) Grid {
-        const width = std.mem.indexOfScalar(u8, input, '\n') orelse input.len;
-        const cr: usize = if (width > 0 and input[width - 1] == '\r') 1 else 0;
-        const stride = width + 1;
-        return .{
-            .data = input,
-            .width = width - cr,
-            .height = (input.len + stride - 1) / stride,
-            .stride = stride,
-        };
-    }
-
-    pub fn inBounds(g: Grid, x: isize, y: isize) bool {
-        return x >= 0 and y >= 0 and x < g.width and y < g.height;
-    }
-
-    pub fn at(g: Grid, x: usize, y: usize) u8 {
-        return g.data[y * g.stride + x];
-    }
-
-    /// Accès signé, `null` hors de la grille.
-    pub fn get(g: Grid, x: isize, y: isize) ?u8 {
-        if (!g.inBounds(x, y)) return null;
-        return g.at(@intCast(x), @intCast(y));
-    }
-};
-
 test lines {
     var it = lines("a\r\nb\nc");
     try std.testing.expectEqualStrings("a", it.next().?);
@@ -126,10 +94,6 @@ test parseInts {
     try std.testing.expectEqualSlices(i32, &.{ 12, -3, 7 }, nums);
 }
 
-test Grid {
-    const g: Grid = .init("ab\r\ncd");
-    try std.testing.expectEqual(2, g.width);
-    try std.testing.expectEqual(2, g.height);
-    try std.testing.expectEqual('d', g.at(1, 1));
-    try std.testing.expect(g.get(-1, 0) == null);
+test {
+    _ = grid;
 }
